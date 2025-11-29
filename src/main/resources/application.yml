@@ -1,0 +1,38 @@
+spring:
+  app:
+    name: ErrorManager
+  kafka:
+    bootstrap-servers: localhost:29092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer # Usamos String para la clave 'codigo'
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer # Usamos el Serializador Avro
+      properties:
+        # Apuntar al Schema Registry
+        schema.registry.url: http://localhost:8081
+    consumer:
+      group-id: elasticsearch-group
+      auto-offset-reset: earliest
+      # ** CAMBIO CRUCIAL: Usar el Deserializador de AVRO **
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        # ** APUNTAR AL SCHEMA REGISTRY **
+        schema.registry.url: http://localhost:8081
+        # Configuración para que el deserializador de Avro devuelva clases POJO específicas:
+        specific.avro.reader: true
+        # Desactivamos el deserializador JSON anterior
+  elasticsearch:
+    # URL de conexión (usa el formato REST, que es el predeterminado para Spring Boot 3.x)
+    uris: http://localhost:9200
+
+kafka:
+  topicos:
+    clientes: errores-clientes
+    producto: errores-producto
+
+server:
+  port: 8096
+
+# Propiedad personalizada para listar los topics del listener
+app:
+  kafka:
+    topics: productos-topic,servicios-topic
